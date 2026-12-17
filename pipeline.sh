@@ -82,8 +82,9 @@ workdir=$(pwd)
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROS_WS=${ROS_WS:-$HOME/ros2_ws}
 # 장비별 캘리브 결과를 모아 두는 자리(실행 폴더와 별개) — 로봇이 "만드는" 파일이라 데이터 폴더 규칙을 따른다(SW1-1959):
-#   EDIE_CALIB_DIR 가 있으면 그대로(최우선). 없으면 root(edieOS)이고 /var/lib/edie 를 만들어 쓸 수 있을 때
-#   /var/lib/edie/data/calib, 그 밖(Ubuntu edie 계정)은 예전 그대로 $HOME/.edie/calib. 규칙은 lib/calib_dir.sh.
+#   EDIE_CALIB_DIR 가 있으면 그대로(최우선). 없으면 EDIE_DATA_ROOT 가 절대 경로면 <EDIE_DATA_ROOT>/calib,
+#   os 이름 = edieOS 면 /var/lib/edie 가 마운트 지점일 때만 <system_root>/data/calib(아니면 정할 수 없음),
+#   그 밖(Ubuntu 등)은 예전 그대로 $HOME/.edie/calib. 규칙은 lib/calib_dir.sh.
 #   설치본(/opt/edie/current/share)과는 다른 자리다 — 거기엔 로봇이 "읽는" 캘리브 yaml 만 둔다.
 # shellcheck source=lib/calib_dir.sh
 . "$script_dir/lib/calib_dir.sh"
@@ -157,7 +158,7 @@ if [ "$mode" != "allan" ]; then
         else
             echo "  로봇이라면: VIO bag 과 imu.yaml·$camchain_file 을 PC 실행 폴더로 옮겨 PC 에서 같은 명령(MODE=$mode)을 실행하세요." >&2
         fi
-        echo "  결과(<bag>-camchain-imucam.yaml·<bag>-results-imucam.txt)는 로봇의 \$EDIE_CALIB_DIR(기본: edieOS /var/lib/edie/data/calib, Ubuntu ~/.edie/calib)에 두면 됩니다." >&2
+        echo "  결과(<bag>-camchain-imucam.yaml·<bag>-results-imucam.txt)는 로봇의 \$EDIE_CALIB_DIR(없으면 \$EDIE_DATA_ROOT/calib, 그것도 없으면 edieOS+마운트 /var/lib/edie/data/calib, Ubuntu ~/.edie/calib)에 두면 됩니다." >&2
         exit 1
     fi
     if { [ "$mode" = "all" ] || [ "$vio_is_ros1" = "0" ]; } && ! command -v rosbags-convert &> /dev/null; then
